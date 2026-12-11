@@ -25,7 +25,7 @@ Privilegierte Funktionen (Konten, Rollen, Sicherheitseinstellungen) sind in der 
 ## 3 Anmeldung
 
 - Passwort mit mindestens 12 Zeichen; Speicherung nur als Argon2id-Hash.
-- Zweiter Faktor (TOTP): für Konten mit der Rolle Administrator verpflichtend, sobald der Mandant den zweiten Faktor eingeschaltet hat. Wir empfehlen jedem Kunden, ihn bei der Einrichtung einzuschalten.
+- Zweiter Faktor (TOTP): für alle Konten des Mandanten verpflichtend, sobald der Mandant ihn eingeschaltet hat. Wir empfehlen jedem Kunden, ihn bei der Einrichtung einzuschalten.
 - Sperre nach fünf Fehlversuchen für 15 Minuten.
 - Sitzungen enden nach 30 Minuten Inaktivität.
 

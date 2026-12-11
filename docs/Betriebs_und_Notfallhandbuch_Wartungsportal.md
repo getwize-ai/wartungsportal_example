@@ -39,7 +39,7 @@ Die ClamAV-Signaturen werden von `freshclam` stündlich automatisch aktualisiert
 ## 4 Protokollierung
 
 - Das Portal protokolliert sicherheitsrelevante Ereignisse in einem Audit-Log: erfolgreiche und fehlgeschlagene Anmeldungen, Kontosperren, Passwortänderungen, Änderungen an Rollen und an den Sicherheitseinstellungen des Mandanten (zweiter Faktor).
-- nginx protokolliert alle Zugriffe (ohne Query-Parameter).
+- nginx protokolliert alle Zugriffe.
 - Die Protokolle werden an das zentrale Log-System des Rechenzentrums übertragen und dort 180 Tage aufbewahrt. Zugriff haben nur der Betrieb und der ISB.
 - Fehlermeldungen an Nutzende enthalten keine internen Details; Details stehen nur im Protokoll.
 

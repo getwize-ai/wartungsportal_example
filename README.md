@@ -11,7 +11,7 @@ It contains:
   - `Rollen_und_Berechtigungskonzept_Wartungsportal.md`: roles, least privilege, account life cycle, recertification
   - `Patch_und_Schwachstellenmanagement_Wartungsportal.md`: support period, SBOM, severity deadlines, delivery
   - `Datensicherungskonzept_Wartungsportal.md`: backup, retention, restore and restore tests
-- **`wartungsportal/`**, the application (FastAPI, SQLite), a few hundred lines.
+- **`wartungsportal/`**, the application (FastAPI, SQLite), a few hundred lines. It contains only the security-relevant parts of the product: login, password change, the tenant's second-factor setting, the order list and search, and attachment uploads. Account management, editing orders and downloading attachments, which the documents describe, are left out; that is not one of the gaps.
 - **`deploy/nginx.conf`**, the TLS termination in front of it.
 - **`tests/`**, pytest tests tagged with the Grundschutz++ controls they give evidence for (`@pytest.mark.req("KONF.12.10")`).
 
