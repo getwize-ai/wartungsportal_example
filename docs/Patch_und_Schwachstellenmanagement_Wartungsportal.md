@@ -33,7 +33,7 @@ Wird eine Schwachstelle bereits aktiv ausgenutzt, informieren wir die Kunden zus
 
 ## 5 Bereitstellung
 
-- Updates erscheinen als signiertes Container-Image; die SHA-256-Prüfsumme und die Signatur stehen in den Release Notes. Kunden prüfen die Signatur vor dem Einspielen (Anleitung im Administrationshandbuch, Kapitel 7).
+- Updates erscheinen als signiertes Container-Image; die SHA-256-Prüfsumme und die Signatur stehen in den Release Notes. Kunden prüfen Prüfsumme und Signatur vor dem Einspielen.
 - Das Portal zeigt verfügbare Updates im Administrationsbereich an. Eine automatische Installation gibt es nicht; eingespielt wird von der Administration des Kunden bzw. im Managed Service vom Betrieb.
 - Jede Korrektur wird vor der Freigabe in der Staging-Umgebung getestet (automatisierte Tests, Upload- und Anmeldetest).
 

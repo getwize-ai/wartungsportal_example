@@ -61,6 +61,7 @@ In the organisational documents (new):
 | 9 | Patch- und Schwachstellenmanagement, ch. 4, against the Sicherheitskonzept, ch. 5 (R2) | critical vulnerabilities are fixed within 7 days in one, within 30 days in the other. |
 | 10 | Betriebs- und Notfallhandbuch, ch. 6, against the Datensicherungskonzept, ch. 2 | RPO 4 hours, but backups run once a day, so up to 24 hours of data can be lost. |
 | 11 | Datensicherungskonzept, ch. 6 | requires a yearly restore test, but none has been done; the restore time of 3 hours is only an estimate. |
+| 12 | Betriebs- und Notfallhandbuch, ch. 2, and Sicherheitskonzept, ch. 5 (R4) | nginx limits connections per client IP and times out idle requests; `deploy/nginx.conf` sets neither (no `limit_conn`, no timeouts) and accepts bodies up to 60 MB. |
 
 ## Try it with Spectator
 
