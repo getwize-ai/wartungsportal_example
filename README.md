@@ -5,7 +5,13 @@ A small, realistic example for the **BSI Grundschutz++ product description**: a 
 It contains:
 
 - **`docs/Administrationshandbuch_Wartungsportal.pdf`**, the administrator manual of the *Muster-Wartungsportal 4*, a web application for maintenance planning that customers run as a container. In German, one topic per page: installation, accounts, tenants, TLS, cookies, uploads, updates.
-- **`wartungsportal/`**, the application (FastAPI, SQLite), a few hundred lines.
+- **The supplier's organisational evidence** for the same product, in German, as Markdown in `docs/`. They describe the product and its operation as a managed service by the (invented) Muster IT-Service GmbH:
+  - `Sicherheitskonzept_Wartungsportal.md`: structure analysis, protection needs, modelling against Grundschutz++ (which target objects are not applicable), measures, residual risks
+  - `Betriebs_und_Notfallhandbuch_Wartungsportal.md`: host hardening, network, monitoring, logging, emergency and restart plan, RTO/RPO
+  - `Rollen_und_Berechtigungskonzept_Wartungsportal.md`: roles, least privilege, account life cycle, recertification
+  - `Patch_und_Schwachstellenmanagement_Wartungsportal.md`: support period, SBOM, severity deadlines, delivery
+  - `Datensicherungskonzept_Wartungsportal.md`: backup, retention, restore and restore tests
+- **`wartungsportal/`**, the application (FastAPI, SQLite), a few hundred lines. It contains only the security-relevant parts of the product: login, password change, the tenant's second-factor setting, the order list and search, and attachment uploads. Account management, editing orders and downloading attachments, which the documents describe, are left out; that is not one of the gaps.
 - **`deploy/nginx.conf`**, the TLS termination in front of it.
 - **`tests/`**, pytest tests tagged with the Grundschutz++ controls they give evidence for (`@pytest.mark.req("KONF.12.10")`).
 
@@ -29,14 +35,47 @@ Everything is synthetic: the Muster IT-Service GmbH, the product, its tenants an
 | DEV.3.3 | No sensitive data in error messages | — | **gap**: an error returns the exception and its stack trace to the browser | — |
 | DEV.4.3 | SBOM | — | **missing**: the CI builds none | — |
 
-The gaps are deliberate. The upload limit is a drift between manual and code: an answer drafted from the manual says 25 MB, the code allows 50 MB. A tool that checks the product description against the code should find it before the operator does.
+The gaps are deliberate; all of them are listed under *Bewusst eingebaute Lücken* below. The upload limit is a drift between manual and code: an answer drafted from the manual says 25 MB, the code allows 50 MB. A tool that checks the product description against the code should find it before the operator does.
+
+## Bewusst eingebaute Lücken
+
+Every gap is invented on purpose, so a check of the documents against each other and against the code has something to find.
+
+In the code (since the first version):
+
+| # | Where | Gap |
+|---|---|---|
+| 1 | `/orders/search` | builds its SQL from the search text (DEV.2.6.1, KONF.12.1); the search can cross tenants (KONF.6.6.1). The Sicherheitskonzept (ch. 4) claims parameterised queries everywhere. |
+| 2 | `app.internal_error` | returns the exception and its stack trace to the browser (DEV.3.3). The Sicherheitskonzept (ch. 4) and the Betriebs- und Notfallhandbuch (ch. 4) claim error messages carry no internal details. |
+| 3 | `config.MAX_UPLOAD_BYTES` | allows 50 MB (nginx even 60 MB); the manual (p. 6) and the Sicherheitskonzept (ch. 4) say 25 MB (KONF.6.11). |
+| 4 | `config.MFA_REQUIRED_BY_DEFAULT` | the second factor is off until an administrator turns it on (DEV.4.9); documented as residual risk R1. |
+| 5 | updates | no automatic installation (KONF.8.2); documented in the manual (p. 7) and as residual risk R2. |
+| 6 | CI | builds no SBOM (DEV.4.3), although the Patch- und Schwachstellenmanagement (ch. 3) says every release has a CycloneDX SBOM. |
+
+In the organisational documents (new):
+
+| # | Where | Gap |
+|---|---|---|
+| 7 | Rollen- und Berechtigungskonzept, ch. 2 | names a fourth role *Auditor* (read-only, may read the audit log, expires after 30 days). The code knows only `reader`, `planner` and `admin` (`db.SCHEMA`); there is neither an auditor role nor an expiry. |
+| 8 | Betriebs- und Notfallhandbuch, ch. 4 | says the portal writes an audit log of logins, lockouts, password and role changes. The application logs nothing. |
+| 9 | Patch- und Schwachstellenmanagement, ch. 4, against the Sicherheitskonzept, ch. 5 (R2) | critical vulnerabilities are fixed within 7 days in one, within 30 days in the other. |
+| 10 | Betriebs- und Notfallhandbuch, ch. 6, against the Datensicherungskonzept, ch. 2 | RPO 4 hours, but backups run once a day, so up to 24 hours of data can be lost. |
+| 11 | Datensicherungskonzept, ch. 6 | requires a yearly restore test, but none has been done; the restore time of 3 hours is only an estimate. |
+| 12 | Betriebs- und Notfallhandbuch, ch. 2, and Sicherheitskonzept, ch. 5 (R4) | nginx limits connections per client IP and times out idle requests; `deploy/nginx.conf` sets neither (no `limit_conn`, no timeouts) and accepts bodies up to 60 MB. |
 
 ## Try it with Spectator
 
-1. Create a project, add the Grundschutz++ requirements tagged *Produktbeschreibung* as a specification (Pflichtenheft → *Add as specification*), and upload `docs/Administrationshandbuch_Wartungsportal.pdf` with the role *Project documentation*.
-2. Draft the commitments from the manual (Pflichtenheft → *Draft commitments*).
-3. Connect this repository (Sources → Repository): `https://github.com/getwize-ai/wartungsportal_example.git`, and assess Grundschutz++ again: the DEV and KONF controls are now checked against the code.
-4. Run the tests and upload the report (Sources → Test evidence, or with the API):
+1. Create a project, link BSI Grundschutz++ with the protection need *erhöht* (elevated), add its requirements tagged *Produktbeschreibung* as a specification (Pflichtenheft → *Add as specification*), and upload these files with the role *Project documentation*:
+   - `docs/Administrationshandbuch_Wartungsportal.pdf`
+   - `docs/Sicherheitskonzept_Wartungsportal.md`
+   - `docs/Betriebs_und_Notfallhandbuch_Wartungsportal.md`
+   - `docs/Rollen_und_Berechtigungskonzept_Wartungsportal.md`
+   - `docs/Patch_und_Schwachstellenmanagement_Wartungsportal.md`
+   - `docs/Datensicherungskonzept_Wartungsportal.md`
+2. Draft the commitments from these documents (Pflichtenheft → *Draft commitments*) **before** you connect the repository: a requirement that already has a code verdict gets no commitment drafted from the documents.
+3. Confirm the drafted commitments you stand behind, also **before** you connect the repository. A commitment still waiting for confirmation is replaced as soon as a code verdict arrives: it can then no longer be confirmed, and proposing again drafts from the verdict, not from the documents. A confirmed commitment stays, and the code verdict is checked against it: where they disagree, the Pflichtenheft shows a deviation.
+4. Connect this repository (Sources → Repository): `https://github.com/getwize-ai/wartungsportal_example.git`, and assess Grundschutz++ again: the DEV and KONF controls are now checked against the code.
+5. Run the tests and upload the report (Sources → Test evidence, or with the API):
 
    ```bash
    pip install -r requirements-dev.txt
