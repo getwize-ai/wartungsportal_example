@@ -73,8 +73,9 @@ In the organisational documents (new):
    - `docs/Patch_und_Schwachstellenmanagement_Wartungsportal.md`
    - `docs/Datensicherungskonzept_Wartungsportal.md`
 2. Draft the commitments from these documents (Pflichtenheft → *Draft commitments*) **before** you connect the repository: a requirement that already has a code verdict gets no commitment drafted from the documents.
-3. Connect this repository (Sources → Repository): `https://github.com/getwize-ai/wartungsportal_example.git`, and assess Grundschutz++ again: the DEV and KONF controls are now checked against the code.
-4. Run the tests and upload the report (Sources → Test evidence, or with the API):
+3. Confirm the drafted commitments you stand behind, also **before** you connect the repository. A commitment still waiting for confirmation is replaced as soon as a code verdict arrives: it can then no longer be confirmed, and proposing again drafts from the verdict, not from the documents. A confirmed commitment stays, and the code verdict is checked against it: where they disagree, the Pflichtenheft shows a deviation.
+4. Connect this repository (Sources → Repository): `https://github.com/getwize-ai/wartungsportal_example.git`, and assess Grundschutz++ again: the DEV and KONF controls are now checked against the code.
+5. Run the tests and upload the report (Sources → Test evidence, or with the API):
 
    ```bash
    pip install -r requirements-dev.txt
