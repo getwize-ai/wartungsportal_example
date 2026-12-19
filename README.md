@@ -86,6 +86,7 @@ In the organisational documents (new):
    ```
 
    The tests carry the controls' IDs; Spectator links them to the requirements by those IDs.
+6. Take a baseline (Baselines → *Take baseline*): it freezes an SBOM (CycloneDX) of the runtime dependencies that `uv.lock` pins. After changing a dependency in `pyproject.toml`, run `uv lock` and commit the new `uv.lock`.
 
 ## Run it
 
